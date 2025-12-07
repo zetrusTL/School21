@@ -1,0 +1,122 @@
+#include "s21_cat.h"
+
+int main(int argc, char **argv) {
+  opt options = {0};
+  if (argc > 1) {
+    parse_flags(argc, argv, &options);
+    FILE *f = NULL;
+
+    for (int i = 1; i < argc; ++i) {
+      if (argv[i][0] != '-') {
+        if ((f = fopen(argv[i], "r")) != NULL) {
+          fseek(f, 0, SEEK_SET);
+          print_file(f, &options);
+          fclose(f);
+        } else {
+          fprintf(stderr, "s21_cat: %s: No such file or directory\n", argv[i]);
+        }
+      }
+    }
+  }
+  return 0;
+}
+
+void parse_flags(int argc, char **argv, opt *options) {
+  int option_index;
+  int opt;
+
+  while ((opt = getopt_long(argc, argv, "+beEnstTv", long_options,
+                            &option_index)) != -1) {
+    switch (opt) {
+      case 'b':
+        options->b = 1;
+        break;
+      case 'e':
+        options->e = 1;
+        options->v = 1;
+        break;
+      case 'n':
+        options->n = 1;
+        break;
+      case 's':
+        options->s = 1;
+        break;
+      case 't':
+        options->t = 1;
+        options->v = 1;
+        break;
+      case 'v':
+        options->v = 1;
+        break;
+      case 'T':
+        options->t = 1;
+        break;
+      case 'E':
+        options->e = 1;
+        break;
+      case '?':
+        printf("usage: cat [-bens] [file ...]\n");
+        exit(1);
+    }
+  }
+  if (options->b) options->n = 0;
+}
+void print_file(FILE *f, opt *options) {
+  int number = 0, new_line = 1;
+  char ch;
+  char prev_ch = '\0';
+  int skip_line = 0;
+
+  while ((ch = fgetc(f)) != EOF) {
+    if (options->s) {
+      if (ch == '\n' && prev_ch == '\n') {
+        if (skip_line) {
+          continue;
+        } else {
+          skip_line = 1;
+        }
+      } else if (ch != '\n') {
+        skip_line = 0;
+      }
+    }
+
+    if (options->n && !options->b && new_line) {
+      printf("%6d\t", ++number);
+      new_line = 0;
+    }
+
+    if (options->b && new_line && ch != '\n') {
+      printf("%6d\t", ++number);
+      new_line = 0;
+    }
+
+    if (options->e && ch == '\n') {
+      printf("$");
+    }
+
+    if (options->t && ch == '\t') {
+      printf("^I");
+      continue;
+    }
+
+    if (options->v) {
+      if (ch <= 31 && ch != '\n' && ch != '\t') {
+        printf("^%c", ch + 64);
+        continue;
+      } else if (ch == 127) {
+        printf("^?");
+        continue;
+      }
+    }
+
+    printf("%c", ch);
+
+    if (ch == '\n') {
+      new_line = 1;
+    } else {
+      new_line = 0;
+    }
+
+    prev_ch = ch;
+  }
+}
