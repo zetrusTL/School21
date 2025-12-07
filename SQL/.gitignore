@@ -1,0 +1,28 @@
+# Файлы баз данных
+*.db
+*.sqlite
+*.sqlite3
+
+# Дампы и бэкапы
+*.dump
+*.backup
+*.bak
+
+# Временные файлы
+*.tmp
+*.temp
+*~
+
+# Файлы IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Системные файлы
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Логи
+*.log
